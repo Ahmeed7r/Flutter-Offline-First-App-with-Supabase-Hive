@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:offline_first/data/local/NotesLocalDataSource.dart';
 import 'package:offline_first/data/model/NoteModel.dart';
@@ -10,14 +12,19 @@ class NotesRepository {
 
   Future<List<NoteModel>> getNotes() async {
     final connectivity = await Connectivity().checkConnectivity();
-
-    if (connectivity != ConnectivityResult.none) {
-      final remoteNotes = await remote.fetch();
-      for (final n in remoteNotes) {
-        await local.save(n);
-      }
+try{
+  if (connectivity != ConnectivityResult.none) {
+    final remoteNotes = await remote.fetch();
+    for (final n in remoteNotes) {
+      await local.save(n);
     }
-    return local.getAll();
+  }
+  return local.getAll();
+}on SocketException catch(e){
+  return local.getAll();
+}
+
+
   }
 
   Future<void> add(String title, String content) async {

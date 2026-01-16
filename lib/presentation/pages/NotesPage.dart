@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hive/hive.dart';
 import 'package:offline_first/presentation/cubit.dart';
 
 
@@ -20,15 +21,24 @@ class NotesPage extends StatelessWidget {
           return ListView(
             children: notes
                 .where((n) => !n.deleted)
-                .map<Widget>((n) => ListTile(
-              title: Text(n.title),
-              subtitle: Text(n.content),
-              trailing: IconButton(
-                icon: const Icon(Icons.delete),
-                onPressed: () =>
-                    context.read<NotesCubit>().delete(n.id),
-              ),
-            ))
+                .map<Widget>((n) => Container(
+   margin: EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.blueGrey,
+                    borderRadius: BorderRadius.circular(15)
+                  ),
+                  child: ListTile(
+                                title: Text(n.title,style: TextStyle(color: Colors.white,fontWeight: FontWeight.bold,fontSize: 22),),
+                                subtitle: Text(n.content,style: TextStyle(color: Colors.white,fontWeight: FontWeight.normal,fontSize: 18)),
+                                trailing: IconButton(
+                  icon: const Icon(Icons.delete,color: Colors.red,),
+                  onPressed: () =>
+                      context.read<NotesCubit>().delete(n.id),
+                                ),
+                              ),
+                ),
+              
+            )
                 .toList(),
           );
         },
@@ -46,6 +56,8 @@ class NotesPage extends StatelessWidget {
                   ElevatedButton(
                     onPressed: () {
                       context.read<NotesCubit>().add(title.text, content.text);
+                      title.clear();
+                      content.clear();
                       Navigator.pop(context);
                     },
                     child: const Text('Save'),
