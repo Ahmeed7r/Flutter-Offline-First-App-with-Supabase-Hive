@@ -1,0 +1,62 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:offline_first/presentation/cubit.dart';
+
+
+class NotesPage extends StatelessWidget {
+  const NotesPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    context.read<NotesCubit>().load();
+
+    final title = TextEditingController();
+    final content = TextEditingController();
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('My Notes')),
+      body: BlocBuilder<NotesCubit, List>(
+        builder: (_, notes) {
+          return ListView(
+            children: notes
+                .where((n) => !n.deleted)
+                .map<Widget>((n) => ListTile(
+              title: Text(n.title),
+              subtitle: Text(n.content),
+              trailing: IconButton(
+                icon: const Icon(Icons.delete),
+                onPressed: () =>
+                    context.read<NotesCubit>().delete(n.id),
+              ),
+            ))
+                .toList(),
+          );
+        },
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () async {
+          await showDialog(
+            context: context,
+            builder: (_) => AlertDialog(
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(controller: title, decoration: const InputDecoration(labelText: 'Title')),
+                  TextField(controller: content, decoration: const InputDecoration(labelText: 'Content')),
+                  ElevatedButton(
+                    onPressed: () {
+                      context.read<NotesCubit>().add(title.text, content.text);
+                      Navigator.pop(context);
+                    },
+                    child: const Text('Save'),
+                  )
+                ],
+              ),
+            ),
+          );
+        },
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+}
